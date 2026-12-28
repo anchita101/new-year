@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Krillion</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        color: #172b4d;
+        font-family: Georgia, "Times New Roman", serif;
+        background:
+          radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.9), transparent 24rem),
+          linear-gradient(135deg, #d8e5ff 0%, #f3f7ff 48%, #c5d6f5 100%);
+      }
+
+      main {
+        width: min(620px, 100%);
+        padding: clamp(26px, 7vw, 56px);
+        border: 1px solid rgba(8, 69, 186, 0.12);
+        background: rgba(248, 250, 255, 0.9);
+        box-shadow: 0 22px 55px rgba(8, 35, 95, 0.18);
+      }
+
+      h1 {
+        margin: 0 0 8px;
+        color: #0845ba;
+        font-size: clamp(2.4rem, 8vw, 3.5rem);
+        font-weight: normal;
+        text-align: center;
+      }
+
+      .progress {
+        margin: 0 0 28px;
+        color: #294b7e;
+        text-align: center;
+      }
+
+      .question {
+        min-height: 5em;
+        margin: 0 0 22px;
+        color: #172b4d;
+        font-size: clamp(1.2rem, 4vw, 1.55rem);
+        line-height: 1.5;
+        text-align: center;
+      }
+
+      form {
+        display: grid;
+        gap: 12px;
+      }
+
+      form[hidden] {
+        display: none;
+      }
+
+      input,
+      button,
+      .back-link {
+        min-height: 46px;
+        padding: 11px 14px;
+        border: 1px solid #0845ba;
+        border-radius: 6px;
+        font: inherit;
+      }
+
+      input {
+        width: 100%;
+        color: #172b4d;
+        background: #fff;
+      }
+
+      button,
+      .back-link {
+        color: #f8faff;
+        background: #0845ba;
+        cursor: pointer;
+      }
+
+      button:hover,
+      .back-link:hover {
+        background: #06358f;
+      }
+
+      button:focus-visible,
+      input:focus-visible,
+      .back-link:focus-visible {
+        outline: 3px solid rgba(8, 69, 186, 0.45);
+        outline-offset: 2px;
+      }
+
+      .feedback {
+        min-height: 1.5em;
+        margin: 18px 0;
+        color: #294b7e;
+        font-size: 1.1rem;
+        font-weight: bold;
+        text-align: center;
+      }
+
+      .feedback.common {
+        color: #8a6500;
+      }
+
+      .feedback.rare {
+        color: #713e9b;
+        font-size: 1.5rem;
+      }
+
+      .completion {
+        color: #294b7e;
+        line-height: 1.7;
+        text-align: center;
+      }
+
+      .answer-chart {
+        margin: 24px auto 12px;
+        padding: 18px;
+        border: 1px solid rgba(8, 69, 186, 0.18);
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.55);
+      }
+
+      .answer-chart figcaption {
+        margin-bottom: 12px;
+        color: #0845ba;
+        font-size: 1.2rem;
+      }
+
+      .chart {
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        gap: clamp(24px, 10vw, 72px);
+        width: min(100%, 360px);
+        height: 190px;
+        margin: 0 auto;
+        padding: 8px 20px 0;
+        border-bottom: 2px solid rgba(8, 69, 186, 0.3);
+      }
+
+      .chart-column {
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        align-items: end;
+        gap: 6px;
+        width: 88px;
+        height: 100%;
+      }
+
+      .chart-value,
+      .chart-label {
+        color: #294b7e;
+        font-size: 0.95rem;
+      }
+
+      .chart-value {
+        font-size: 1.1rem;
+        font-weight: bold;
+      }
+
+      .chart-track {
+        display: flex;
+        align-items: flex-end;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        border-radius: 8px 8px 0 0;
+        background: rgba(8, 69, 186, 0.08);
+      }
+
+      .chart-fill {
+        display: block;
+        width: 100%;
+        min-height: 0;
+        transition: height 0.4s ease;
+      }
+
+      .chart-column.common .chart-fill {
+        background: #e0b52e;
+      }
+
+      .chart-column.rare .chart-fill {
+        background: #8755ad;
+      }
+
+      .chart-note {
+        margin: 14px 0 0;
+        font-size: 0.9rem;
+      }
+
+      .completion button {
+        margin: 10px 8px 0;
+      }
+
+      .back-link {
+        display: inline-block;
+        margin-top: 12px;
+        text-decoration: none;
+      }
+
+      footer {
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Krillion</h1>
+      <p class="progress" id="progress"></p>
+      <form id="answer-form">
+        <label class="question" id="question" for="answer"></label>
+        <input id="answer" name="answer" type="text" autocomplete="off" required />
+        <button type="submit">Submit</button>
+      </form>
+      <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+      <section class="completion" id="completion" hidden></section>
+      <footer><a class="back-link" href="games.html">Back to games</a></footer>
+    </main>
+    <script>
+      const questions = [
+        {
+          question: "What was the first thing I noticed about you when we met?",
+          common: ["height", "outfit"],
+          rare: ["smile", "eyes"],
+        },
+        {
+          question: "If I could only eat one thing for the rest of my life, what would I choose?",
+          common: ["pizza", "fries"],
+          rare: ["chicken"],
+        },
+        {
+          question: "If we were stranded on an island together, what is the first thing I would do?",
+          common: ["run around", "cry"],
+          rare: ["panic", "search around"],
+        },
+        {
+          question: "What is something very small that you do which makes me ridiculously happy, even if I don't always tell you?",
+          common: ["make me laugh", "have desert"],
+          rare: ["hold my hand when i'm anxious", "talk like a baby"],
+        },
+        {
+          question: "What is my favourite time of the day to talk to you?",
+          common: ["day", "afternoon", "night"],
+          rare: ["all the time", "everytime"],
+        },
+        {
+          question: "Who is Anchita in love with?",
+          common: ["me", "her girlfriend"],
+          rare: ["Arushi"],
+        },
+      ];
+
+      const form = document.getElementById("answer-form");
+      const answerInput = document.getElementById("answer");
+      const questionLabel = document.getElementById("question");
+      const progress = document.getElementById("progress");
+      const feedback = document.getElementById("feedback");
+      const completion = document.getElementById("completion");
+      let questionIndex = 0;
+      let commonCount = 0;
+      let rareCount = 0;
+      let advanceTimer;
+
+      function normalizeAnswer(value) {
+        return value.trim().toLocaleLowerCase().replace(/[.!?,]/g, "").replace(/\s+/g, " ");
+      }
+
+      function showQuestion() {
+        const current = questions[questionIndex];
+        progress.textContent = `Question ${questionIndex + 1} of ${questions.length}`;
+        questionLabel.textContent = current.question;
+        answerInput.value = "";
+        answerInput.disabled = false;
+        form.querySelector("button").disabled = false;
+        answerInput.focus();
+      }
+
+      function completeGame() {
+        form.hidden = true;
+        progress.textContent = "All 6 questions answered!";
+        completion.hidden = false;
+        completion.replaceChildren();
+
+        const result = document.createElement("p");
+        result.textContent = `You had ${commonCount} common ${commonCount === 1 ? "answer" : "answers"} and ${rareCount} rare ${rareCount === 1 ? "answer" : "answers"}.`;
+
+        const chart = document.createElement("figure");
+        chart.className = "answer-chart";
+        const caption = document.createElement("figcaption");
+        caption.textContent = "Your answer breakdown";
+
+        const bars = document.createElement("div");
+        bars.className = "chart";
+        bars.setAttribute(
+          "aria-label",
+          `Answer count chart: ${commonCount} common answers and ${rareCount} rare answers out of ${questions.length}.`
+        );
+        bars.setAttribute("role", "img");
+
+        [
+          { label: "Common", count: commonCount, type: "common" },
+          { label: "Rare", count: rareCount, type: "rare" },
+        ].forEach(({ label, count, type }) => {
+          const column = document.createElement("div");
+          column.className = `chart-column ${type}`;
+          const value = document.createElement("span");
+          value.className = "chart-value";
+          value.textContent = String(count);
+          const track = document.createElement("div");
+          track.className = "chart-track";
+          const fill = document.createElement("span");
+          fill.className = "chart-fill";
+          fill.style.height = `${(count / questions.length) * 100}%`;
+          track.appendChild(fill);
+          const columnLabel = document.createElement("span");
+          columnLabel.className = "chart-label";
+          columnLabel.textContent = label;
+          column.append(value, track, columnLabel);
+          bars.appendChild(column);
+        });
+
+        const note = document.createElement("p");
+        note.className = "chart-note";
+        note.textContent = `Yellow: common (${commonCount}) | Purple: rare (${rareCount})`;
+
+        const replay = document.createElement("button");
+        replay.type = "button";
+        replay.textContent = "Play again";
+        replay.addEventListener("click", startGame);
+        chart.append(caption, bars, note);
+        completion.append(result, chart, replay);
+        feedback.textContent = "";
+        feedback.classList.remove("common", "rare");
+      }
+
+      function startGame() {
+        window.clearTimeout(advanceTimer);
+        questionIndex = 0;
+        commonCount = 0;
+        rareCount = 0;
+        form.hidden = false;
+        completion.hidden = true;
+        feedback.textContent = "";
+        feedback.classList.remove("common", "rare");
+        showQuestion();
+      }
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (form.querySelector("button").disabled) return;
+
+        const current = questions[questionIndex];
+        const answer = normalizeAnswer(answerInput.value);
+        const commonAnswers = current.common.map(normalizeAnswer);
+        const rareAnswers = current.rare.map(normalizeAnswer);
+        const isRare = rareAnswers.includes(answer);
+        if (!isRare && !commonAnswers.includes(answer)) {
+          feedback.classList.remove("common", "rare");
+          feedback.textContent = "That answer isn't on the list. Try again.";
+          answerInput.focus();
+          return;
+        }
+
+        if (isRare) {
+          rareCount += 1;
+        } else {
+          commonCount += 1;
+        }
+        feedback.classList.toggle("common", !isRare);
+        feedback.classList.toggle("rare", isRare);
+        feedback.textContent = isRare ? "Rare!" : "Got it!";
+        answerInput.disabled = true;
+        form.querySelector("button").disabled = true;
+        advanceTimer = window.setTimeout(() => {
+          questionIndex += 1;
+          if (questionIndex === questions.length) {
+            completeGame();
+          } else {
+            feedback.classList.remove("rare");
+            feedback.textContent = "";
+            showQuestion();
+          }
+        }, 1000);
+      });
+
+      showQuestion();
+    </script>
+  </body>
+</html>

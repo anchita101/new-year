@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Arushi Chaudhary</title>
+    <style>
+      :root {
+        --ink: #172b4d;
+        --paper: #f8faff;
+        --accent: #0845ba;
+        --blue-dark: #06358f;
+        --muted: #294b7e;
+        --envelope: #2860c4;
+        --envelope-light: #a8c2f2;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 48px 20px;
+        color: var(--ink);
+        font-family: Georgia, "Times New Roman", serif;
+        background:
+          radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.9), transparent 24rem),
+          linear-gradient(135deg, #d8e5ff 0%, #f3f7ff 48%, #c5d6f5 100%);
+        overflow-x: hidden;
+      }
+
+      .scene {
+        position: relative;
+        width: 100%;
+        display: grid;
+        place-items: center;
+        perspective: 1200px;
+      }
+
+      .scene[hidden],
+      .landing[hidden] {
+        display: none;
+      }
+
+      .landing {
+        width: min(760px, 100%);
+        text-align: center;
+      }
+
+      .landing h1 {
+        margin: 0 0 12px;
+        color: var(--accent);
+        font-size: clamp(2.2rem, 7vw, 4rem);
+        font-weight: normal;
+      }
+
+      .landing-intro {
+        margin: 0 0 42px;
+        color: var(--muted);
+        font-size: clamp(1rem, 2.8vw, 1.2rem);
+      }
+
+      .section-links {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: clamp(30px, 8vw, 80px);
+      }
+
+      .heart-link {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: clamp(150px, 28vw, 210px);
+        aspect-ratio: 1;
+        padding: 0;
+        border: 0;
+        color: #fffaf7;
+        font: inherit;
+        font-size: clamp(1.2rem, 3vw, 1.6rem);
+        letter-spacing: 0.06em;
+        background: transparent;
+        cursor: pointer;
+        text-decoration: none;
+        filter: drop-shadow(0 14px 18px rgba(8, 35, 95, 0.2));
+        transition:
+          transform 0.2s ease,
+          filter 0.2s ease;
+      }
+
+      .heart-link:hover {
+        transform: translateY(-6px) scale(1.04);
+        filter: drop-shadow(0 19px 22px rgba(8, 35, 95, 0.24));
+      }
+
+      .heart-link:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 7px;
+        border-radius: 12px;
+      }
+
+      .heart-link svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      .heart-link span {
+        position: relative;
+        z-index: 1;
+        display: inline-block;
+        padding-top: 12px;
+        text-shadow: 0 2px 5px rgba(8, 35, 95, 0.3);
+      }
+
+      .heart-link:first-child svg {
+        fill: var(--accent);
+      }
+
+      .heart-link:last-child svg {
+        fill: #2d62ca;
+      }
+
+      .sections-button {
+        position: fixed;
+        z-index: 20;
+        top: 18px;
+        left: 18px;
+        padding: 10px 16px;
+        border: 1px solid rgba(8, 69, 186, 0.14);
+        border-radius: 999px;
+        color: var(--muted);
+        background: rgba(248, 250, 255, 0.94);
+        box-shadow: 0 8px 20px rgba(8, 35, 95, 0.12);
+        font-family: Georgia, "Times New Roman", serif;
+        cursor: pointer;
+      }
+
+      .sections-button:focus-visible {
+        outline: 3px solid rgba(8, 69, 186, 0.45);
+        outline-offset: 2px;
+      }
+
+      .envelope-row {
+        width: min(1320px, 100%);
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: center;
+        justify-items: center;
+        gap: clamp(20px, 4vw, 48px);
+      }
+
+      .envelope-row[hidden] {
+        display: none;
+      }
+
+      .envelope-wrap {
+        position: relative;
+        display: block;
+        width: 100%;
+        max-width: 520px;
+        aspect-ratio: 520 / 340;
+        height: auto;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+        filter: drop-shadow(0 24px 28px rgba(8, 35, 95, 0.22));
+        transition:
+          transform 0.7s ease,
+          opacity 0.45s ease 1s;
+      }
+
+      .envelope-wrap:focus-visible {
+        outline: 3px solid rgba(8, 69, 186, 0.75);
+        outline-offset: 10px;
+      }
+
+      .envelope {
+        position: absolute;
+        inset: 0;
+      }
+
+      .envelope-back {
+        position: absolute;
+        inset: 0;
+        border-radius: 8px;
+        background: linear-gradient(145deg, var(--envelope-light), var(--envelope));
+        border: 1px solid rgba(8, 43, 112, 0.18);
+      }
+
+      .envelope-flap {
+        position: absolute;
+        z-index: 4;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 58%;
+        transform-origin: top;
+        clip-path: polygon(0 0, 50% 100%, 100% 0);
+        background: linear-gradient(160deg, #dce7ff 0%, #8ba9e5 100%);
+        border-radius: 8px 8px 0 0;
+        transition:
+          transform 0.9s cubic-bezier(0.4, 0, 0.2, 1),
+          z-index 0s 0.45s;
+      }
+
+      .envelope-front {
+        position: absolute;
+        z-index: 3;
+        inset: 0;
+        clip-path: polygon(0 100%, 0 32%, 50% 68%, 100% 32%, 100% 100%);
+        background:
+          linear-gradient(
+            135deg,
+            transparent 49.5%,
+            rgba(255, 255, 255, 0.18) 50%,
+            transparent 50.5%
+          ),
+          linear-gradient(
+            225deg,
+            transparent 49.5%,
+            rgba(255, 255, 255, 0.16) 50%,
+            transparent 50.5%
+          ),
+          var(--envelope);
+        border-radius: 8px;
+      }
+
+      .seal {
+        position: absolute;
+        z-index: 5;
+        left: 50%;
+        top: 51%;
+        width: 74px;
+        height: 74px;
+        display: grid;
+        place-items: center;
+        transform: translate(-50%, -50%);
+        border: 0;
+        border-radius: 50%;
+        color: #fff8f4;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 1.25rem;
+        background: radial-gradient(circle at 35% 30%, #5b86df, var(--blue-dark));
+        box-shadow:
+          inset 0 0 0 6px rgba(255, 255, 255, 0.12),
+          0 5px 12px rgba(8, 35, 95, 0.28);
+        cursor: pointer;
+        transition:
+          opacity 0.35s ease,
+          transform 0.35s ease;
+      }
+
+      .seal:hover {
+        transform: translate(-50%, -50%) scale(1.06);
+      }
+
+      .tap-label {
+        position: absolute;
+        z-index: 6;
+        left: 50%;
+        bottom: -46px;
+        transform: translateX(-50%);
+        color: var(--muted);
+        font-size: 0.95rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+
+      .envelope-wrap.opening {
+        transform: scale(0.96);
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .envelope-wrap.opening .envelope-flap {
+        z-index: 2;
+        transform: rotateX(180deg);
+      }
+
+      .envelope-wrap.opening .seal,
+      .envelope-wrap.opening .tap-label {
+        opacity: 0;
+      }
+
+      .letter {
+        position: absolute;
+        z-index: 7;
+        top: 50%;
+        left: 50%;
+        width: min(820px, 100%);
+        font-size: clamp(1rem, 2.2vw, 1.12rem);
+        padding: clamp(38px, 7vw, 76px) clamp(28px, 8vw, 86px);
+        background: linear-gradient(rgba(8, 69, 186, 0.035) 1px, transparent 1px), var(--paper);
+        background-size: 100% 30px;
+        border: 1px solid rgba(8, 69, 186, 0.12);
+        border-radius: 3px;
+        box-shadow: 0 22px 55px rgba(8, 35, 95, 0.24);
+        transform: translate(-50%, -50%) translateY(45px) scale(0.18) rotateY(180deg);
+        transform-origin: center;
+        backface-visibility: hidden;
+        visibility: hidden;
+      }
+
+      .letter.show {
+        visibility: visible;
+        animation: letter-emerge 1.7s cubic-bezier(0.2, 0.75, 0.25, 1) 0.25s both;
+      }
+
+      .letter.settled {
+        position: relative;
+        top: auto;
+        left: auto;
+        transform: none;
+        animation: none;
+      }
+
+      .scene.opened {
+        min-height: 0;
+        place-items: start center;
+      }
+
+      .home-button {
+        display: none;
+        position: fixed;
+        z-index: 20;
+        top: 18px;
+        right: 18px;
+        padding: 10px 16px;
+        border: 1px solid rgba(8, 69, 186, 0.14);
+        border-radius: 999px;
+        color: var(--muted);
+        background: rgba(248, 250, 255, 0.94);
+        box-shadow: 0 8px 20px rgba(8, 35, 95, 0.12);
+        font-family: Georgia, "Times New Roman", serif;
+        cursor: pointer;
+      }
+
+      .home-button.visible {
+        display: block;
+      }
+
+      body.opened {
+        display: block;
+        padding: 20px 24px;
+      }
+
+      @keyframes letter-emerge {
+        0% {
+          top: 50%;
+          transform: translate(-50%, -50%) translateY(45px) scale(0.18) rotateY(180deg);
+        }
+        27% {
+          top: 50%;
+          transform: translate(-50%, -50%) translateY(-105px) scale(0.2) rotateY(180deg);
+        }
+        52% {
+          top: 50%;
+          transform: translate(-50%, -50%) translateY(-105px) scale(0.2) rotateY(0);
+        }
+        100% {
+          top: 0;
+          transform: translateX(-50%) scale(1) rotateY(0);
+        }
+      }
+
+      .letter::before {
+        content: "";
+        position: absolute;
+        inset: 16px;
+        border: 1px solid rgba(8, 69, 186, 0.12);
+        pointer-events: none;
+      }
+
+      .letter-body {
+        position: relative;
+        z-index: 1;
+        font-size: inherit;
+        line-height: 1.85;
+      }
+
+      .letter-body p {
+        margin: 0 0 24px;
+      }
+
+      .closing {
+        margin-top: 38px;
+        text-align: right;
+        color: var(--muted);
+        font-size: inherit;
+        font-style: italic;
+        letter-spacing: 0.12em;
+      }
+
+      .song-player {
+        display: block;
+        width: min(360px, 100%);
+        aspect-ratio: 16 / 9;
+        margin: 28px auto 0;
+        border: 0;
+        border-radius: 10px;
+        box-shadow: 0 12px 28px rgba(8, 35, 95, 0.18);
+      }
+
+      .song-player[hidden] {
+        display: none;
+      }
+
+      .song-fallback {
+        display: block;
+        width: fit-content;
+        margin: 28px auto 0;
+        padding: 11px 18px;
+        border-radius: 999px;
+        color: #f8faff;
+        text-decoration: none;
+        background: var(--accent);
+      }
+
+      .song-fallback:hover {
+        background: var(--blue-dark);
+      }
+
+      .song-fallback:focus-visible {
+        outline: 3px solid rgba(8, 69, 186, 0.45);
+        outline-offset: 3px;
+      }
+
+      .song-fallback[hidden] {
+        display: none;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+        }
+      }
+
+      @media (max-width: 520px) {
+        body {
+          padding: 20px 10px;
+        }
+        .section-links {
+          gap: 20px;
+        }
+        .heart-link {
+          width: min(38vw, 170px);
+        }
+        body.opened {
+          padding: 0 10px 16px;
+        }
+        .letter {
+          padding: 34px 24px 42px;
+        }
+        .letter::before {
+          inset: 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="landing" id="landing-page">
+      <h1>A little something for you</h1>
+      <p class="landing-intro">Choose what your heart would like to explore.</p>
+      <nav class="section-links" aria-label="Explore">
+        <button class="heart-link" id="letters-link" type="button" aria-label="Letters">
+          <svg viewBox="0 0 200 190" aria-hidden="true" focusable="false">
+            <path d="M100 176 21 101C-18 56 41-2 82 32l18 17 18-17c41-34 100 24 61 69z" />
+          </svg>
+          <span>Letters</span>
+        </button>
+        <a class="heart-link" href="games.html" aria-label="Games">
+          <svg viewBox="0 0 200 190" aria-hidden="true" focusable="false">
+            <path d="M100 176 21 101C-18 56 41-2 82 32l18 17 18-17c41-34 100 24 61 69z" />
+          </svg>
+          <span>Games</span>
+        </a>
+      </nav>
+    </main>
+
+    <main class="scene" id="scene" hidden>
+      <button class="sections-button" id="sections-button" type="button">Home</button>
+      <button class="home-button" id="home-button" type="button">Back to letters</button>
+      <div class="envelope-row" aria-label="Letters">
+        <button
+          class="envelope-wrap"
+          id="envelope"
+          type="button"
+          aria-label="Open the letter for Kulfi"
+        >
+          <span class="envelope" aria-hidden="true">
+            <span class="envelope-back"></span>
+            <span class="envelope-flap"></span>
+            <span class="envelope-front"></span>
+            <span class="seal"></span>
+          </span>
+          <span class="tap-label">For Kulfi & Leo</span>
+        </button>
+
+        <button class="envelope-wrap" type="button" aria-label="Open the letter for you">
+          <span class="envelope" aria-hidden="true">
+            <span class="envelope-back"></span>
+            <span class="envelope-flap"></span>
+            <span class="envelope-front"></span>
+            <span class="seal"></span>
+          </span>
+          <span class="tap-label">For You</span>
+        </button>
+      </div>
+
+      <article
+        class="letter"
+        id="letter-kulfi"
+        aria-label="A letter for Kulfi & Leo"
+        aria-hidden="true"
+        data-letter
+      >
+        <div class="letter-body">
+          <p>
+            I want to start off by saying that I am so grateful that I get to write this letter to
+            you and your older brother. Kulfi, you are the most energetic and loving being I have
+            ever met, and Leo, you are the most caring and supportive brother I have ever known (I
+            admire your patience and kindness even though you are irritated!). Although, I must
+            admit, I am even more grateful that I met your mom, but the way you greet me with the
+            most adorable kisses and lick my lip balm away makes me so happy, but one of these days
+            please let me love Leo just the same. Leo, I know it's difficult to see right now but
+            thank you for always accepting my love and sorry for not being there more. It makes me
+            feel so loved that you are so excited to see me. I am writing this letter in the hopes
+            that you both will understand my sentiments, but also this is my way of asking for your
+            permission to be with your mom. I have already asked your mom, and she has said yes, but
+            I want to make sure that you both are okay with this too. I know that you both love your
+            mom very much, and I want to make sure that you are comfortable with me being a part of
+            your lives. I promise to always love and care for both of you, and I hope that we can
+            all be a happy family together.
+          </p>
+
+          <p>
+            Since the day I saw her online, I knew ke mein toh fasne wali hu, and that turned out to
+            be true and how! Guys, do you know that feeling when you meet someone for the first
+            time, but it feels like you've known them forever? That was exactly how it felt with
+            her. Since December 6th, I have been seeing her every day (except for that one day in
+            between when we didn't meet), and I know you two have been upset about her getting home
+            late but it was all with the intention of winning you guys over too! So, I would like to
+            apologise for that. You must have waited like crazy at home. I know you're insanely
+            protective of your mom (hey mom don't eye-roll right now, it's true) and Kulfi, that
+            you're very good at meeting new people. You give everyone the same amount of love, and I
+            think that's very precious. But please beware, there are some weirdos out there trying
+            to steal your mom's attention. Don't worry though, I won't let that happen. I have
+            hypnotized your mother with my weirdness and my enchanting eyes, which apparently she
+            loves a lot. So, I'm guessing that's what fasaoed her too.
+          </p>
+
+          <p>
+            With the intention of getting your permission, I also want to make you some promises,
+            just like I made your mom. I promise that I will always love you and take care of your
+            mom and you guys (I already do but I mean when we eventually start living together in
+            the future). I have thought of the perfect life with your mom, and it's filled with
+            love, life and happiness. I promise to always love her and support her through life with
+            everything I have in me. It's so beautiful to think that you're going to witness this
+            love story, from the first confession to a million more morning and evening walks,
+            watching your mom help Leo around with peeing and pooping, random hangouts, hopefully
+            beautiful road trips, to us eventually living together and, one day, getting married to
+            each other... Yes, Kulfi, you read that right. I do want all of it with her. She is my
+            one and only, and I'm obsessed with you guys too.
+          </p>
+
+          <p>
+            So, after reading all of this, please give it some nice, generous consideration and let
+            me know whether you approve of me or not. This request also comes with a kinda-sorta
+            bribe: I promise to always be on your side when Mom shouts at you, and I will give extra
+            love to you Leo, I promise (HEY MOM, DON'T GET ANGRY! I'll always side with you, but
+            this is for thoda makhan purposes.)
+          </p>
+
+          <div class="closing">XOAMXO</div>
+        </div>
+      </article>
+
+      <article
+        class="letter"
+        id="letter-two"
+        aria-label="Letter two"
+        aria-hidden="true"
+        data-letter
+      >
+        <div class="letter-body">
+          <p>HVDJKVFSVUHIHSLIFHSL</p>
+        </div>
+        <iframe
+          class="song-player"
+          id="song-player"
+          title="Can't Help Falling in Love by Elvis Presley"
+          src="about:blank"
+          allow="autoplay; encrypted-media; picture-in-picture"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allowfullscreen
+          hidden
+        ></iframe>
+        <a
+          class="song-fallback"
+          id="song-fallback"
+          href="https://www.youtube.com/watch?v=vGJTaP6anOU"
+          target="_blank"
+          rel="noopener noreferrer"
+          hidden
+        >Play the song on YouTube</a>
+      </article>
+    </main>
+    <script>
+      const scene = document.getElementById("scene");
+      const landingPage = document.getElementById("landing-page");
+      const envelopes = document.querySelectorAll(".envelope-wrap");
+      const envelopeRow = document.querySelector(".envelope-row");
+      const letters = document.querySelectorAll("[data-letter]");
+      const homeButton = document.getElementById("home-button");
+      const sectionsButton = document.getElementById("sections-button");
+      const songPlayer = document.getElementById("song-player");
+      const songFallback = document.getElementById("song-fallback");
+
+      function openLetter(event) {
+        if (document.querySelector(".envelope-wrap.opening")) return;
+
+        const letterIndex = Array.from(envelopes).indexOf(event.currentTarget);
+        const letter = letters[letterIndex];
+        if (!letter) return;
+
+        event.currentTarget.classList.add("opening");
+        envelopeRow.hidden = true;
+        letter.classList.add("show");
+        letter.setAttribute("aria-hidden", "false");
+        if (letter.id === "letter-two") {
+          if (window.location.protocol === "file:") {
+            songFallback.hidden = false;
+          } else {
+            songPlayer.hidden = false;
+            songPlayer.src =
+              "https://www.youtube-nocookie.com/embed/vGJTaP6anOU?autoplay=1&playsinline=1&rel=0";
+          }
+        }
+      }
+
+      letters.forEach((letter) => {
+        letter.addEventListener("animationend", (event) => {
+          if (event.animationName !== "letter-emerge") return;
+
+          envelopeRow.hidden = true;
+          letter.classList.add("settled");
+          scene.classList.add("opened");
+          document.body.classList.add("opened");
+          homeButton.classList.add("visible");
+          letter.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
+
+      function resetLetterView() {
+        letters.forEach((letter) => {
+          letter.className = "letter";
+          letter.setAttribute("aria-hidden", "true");
+        });
+        envelopes.forEach((envelope) => envelope.classList.remove("opening"));
+        envelopeRow.hidden = false;
+        homeButton.classList.remove("visible");
+        songPlayer.hidden = true;
+        songPlayer.src = "about:blank";
+        songFallback.hidden = true;
+        scene.classList.remove("opened");
+        document.body.classList.remove("opened");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      document.getElementById("letters-link").addEventListener("click", () => {
+        landingPage.hidden = true;
+        scene.hidden = false;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      homeButton.addEventListener("click", resetLetterView);
+      sectionsButton.addEventListener("click", () => {
+        resetLetterView();
+        scene.hidden = true;
+        landingPage.hidden = false;
+      });
+
+      envelopes.forEach((envelope) => envelope.addEventListener("click", openLetter));
+    </script>
+  </body>
+</html>

@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Wordle</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        color: #172b4d;
+        font-family: Georgia, "Times New Roman", serif;
+        background:
+          radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.9), transparent 24rem),
+          linear-gradient(135deg, #d8e5ff 0%, #f3f7ff 48%, #c5d6f5 100%);
+      }
+
+      main {
+        width: min(520px, 100%);
+        padding: clamp(24px, 6vw, 44px);
+        border: 1px solid rgba(8, 69, 186, 0.12);
+        background: rgba(248, 250, 255, 0.9);
+        box-shadow: 0 22px 55px rgba(8, 35, 95, 0.18);
+        text-align: center;
+      }
+
+      h1 {
+        margin: 0 0 10px;
+        color: #0845ba;
+        font-size: clamp(2.2rem, 8vw, 3.2rem);
+        font-weight: normal;
+      }
+
+      .instructions {
+        margin: 0 0 22px;
+        color: #294b7e;
+        line-height: 1.6;
+      }
+
+      .board {
+        display: grid;
+        gap: 6px;
+        width: min(100%, 416px);
+        margin: 0 auto 20px;
+      }
+
+      .guess-row {
+        display: grid;
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        gap: 6px;
+      }
+
+      .tile {
+        display: grid;
+        place-items: center;
+        aspect-ratio: 1;
+        border: 2px solid rgba(8, 69, 186, 0.28);
+        color: #172b4d;
+        font-family: Arial, sans-serif;
+        font-size: clamp(0.8rem, 4vw, 1.25rem);
+        font-weight: bold;
+      }
+
+      .tile.correct,
+      .key.correct {
+        color: white;
+        border-color: #6d8f78;
+        background: #6d8f78;
+      }
+
+      .tile.present,
+      .key.present {
+        color: white;
+        border-color: #c39b54;
+        background: #c39b54;
+      }
+
+      .tile.absent,
+      .key.absent {
+        color: white;
+        border-color: #887b7e;
+        background: #887b7e;
+      }
+
+      .guess-form {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+      }
+
+      input,
+      button,
+      .back-link {
+        min-height: 44px;
+        padding: 10px 14px;
+        border: 1px solid #0845ba;
+        border-radius: 6px;
+        font: inherit;
+      }
+
+      input {
+        width: min(220px, 55%);
+        color: #172b4d;
+        text-transform: uppercase;
+        background: #fff;
+      }
+
+      button,
+      .back-link {
+        color: #f8faff;
+        background: #0845ba;
+        cursor: pointer;
+      }
+
+      button:hover,
+      .back-link:hover {
+        background: #06358f;
+      }
+
+      button:focus-visible,
+      input:focus-visible,
+      .back-link:focus-visible {
+        outline: 3px solid rgba(8, 69, 186, 0.45);
+        outline-offset: 2px;
+      }
+
+      .status {
+        min-height: 1.5em;
+        margin: 14px 0;
+        color: #294b7e;
+      }
+
+      .keyboard {
+        display: grid;
+        gap: 6px;
+        margin: 20px 0;
+      }
+
+      .keyboard-row {
+        display: flex;
+        justify-content: center;
+        gap: 4px;
+      }
+
+      .key {
+        min-width: 30px;
+        min-height: 40px;
+        padding: 6px;
+        border: 0;
+        border-radius: 4px;
+        color: #172b4d;
+        font-family: Arial, sans-serif;
+        font-size: 0.8rem;
+        font-weight: bold;
+        background: #dfe8fa;
+      }
+
+      .key.wide {
+        min-width: 54px;
+        font-size: 0.7rem;
+      }
+
+      .back-link {
+        display: inline-block;
+        margin-top: 6px;
+        text-decoration: none;
+      }
+
+      @media (max-width: 420px) {
+        .guess-row {
+          gap: 3px;
+        }
+
+        .board {
+          gap: 4px;
+        }
+
+        .key {
+          min-width: 25px;
+          min-height: 36px;
+          padding: 4px;
+          font-size: 0.7rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Wordle</h1>
+      <p class="instructions">Guess the 8-letter word in 6 tries. Green is in the right place; gold belongs somewhere else.</p>
+      <div class="board" id="board" aria-label="Wordle board"></div>
+      <form class="guess-form" id="guess-form">
+        <label for="guess-input" hidden>Your 8-letter guess</label>
+        <input id="guess-input" type="text" maxlength="8" minlength="8" pattern="[A-Za-z]{8}" autocomplete="off" autocapitalize="characters" placeholder="8 LETTERS" required />
+        <button type="submit">Guess</button>
+      </form>
+      <p class="status" id="status" role="status" aria-live="polite">Enter any 8-letter guess.</p>
+      <div class="keyboard" id="keyboard" aria-label="Letter feedback"></div>
+      <button id="restart-button" type="button" hidden>Play again</button>
+      <a class="back-link" href="games.html">Back to games</a>
+    </main>
+    <script>
+      const answer = "ILOVEYOU";
+      const board = document.getElementById("board");
+      const form = document.getElementById("guess-form");
+      const input = document.getElementById("guess-input");
+      const status = document.getElementById("status");
+      const keyboard = document.getElementById("keyboard");
+      const restartButton = document.getElementById("restart-button");
+      const guesses = [];
+      const keyStates = new Map();
+      const stateRank = { absent: 1, present: 2, correct: 3 };
+
+      function renderBoard() {
+        board.replaceChildren();
+        for (let rowIndex = 0; rowIndex < 6; rowIndex += 1) {
+          const row = document.createElement("div");
+          row.className = "guess-row";
+          for (let column = 0; column < 8; column += 1) {
+            const tile = document.createElement("div");
+            tile.className = "tile";
+            if (guesses[rowIndex]) {
+              const { word, feedback } = guesses[rowIndex];
+              tile.textContent = word[column];
+              tile.classList.add(feedback[column]);
+              tile.setAttribute("aria-label", `${word[column]} ${feedback[column]}`);
+            }
+            row.appendChild(tile);
+          }
+          board.appendChild(row);
+        }
+      }
+
+      function renderKeyboard() {
+        keyboard.replaceChildren();
+        ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"].forEach((letters) => {
+          const row = document.createElement("div");
+          row.className = "keyboard-row";
+          for (const letter of letters) {
+            const key = document.createElement("span");
+            key.className = "key";
+            key.textContent = letter;
+            if (keyStates.has(letter)) key.classList.add(keyStates.get(letter));
+            row.appendChild(key);
+          }
+          keyboard.appendChild(row);
+        });
+      }
+
+      function scoreGuess(word) {
+        const feedback = Array(8).fill("absent");
+        const remaining = {};
+        for (let index = 0; index < answer.length; index += 1) {
+          if (word[index] === answer[index]) {
+            feedback[index] = "correct";
+          } else {
+            remaining[answer[index]] = (remaining[answer[index]] || 0) + 1;
+          }
+        }
+        for (let index = 0; index < word.length; index += 1) {
+          if (feedback[index] === "correct") continue;
+          if (remaining[word[index]] > 0) {
+            feedback[index] = "present";
+            remaining[word[index]] -= 1;
+          }
+        }
+        return feedback;
+      }
+
+      function finishGame(won) {
+        input.disabled = true;
+        form.querySelector("button").disabled = true;
+        status.textContent = won ? "You got it! ILOVEYOU 💗" : "The word was ILOVEYOU.";
+        restartButton.hidden = false;
+      }
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const word = input.value.trim().toUpperCase();
+        if (!/^[A-Z]{8}$/.test(word)) {
+          status.textContent = "Enter exactly 8 letters.";
+          input.focus();
+          return;
+        }
+
+        const feedback = scoreGuess(word);
+        guesses.push({ word, feedback });
+        for (let index = 0; index < word.length; index += 1) {
+          const previous = keyStates.get(word[index]);
+          if (!previous || stateRank[feedback[index]] > stateRank[previous]) {
+            keyStates.set(word[index], feedback[index]);
+          }
+        }
+        renderBoard();
+        renderKeyboard();
+        input.value = "";
+
+        if (word === answer) {
+          finishGame(true);
+        } else if (guesses.length === 6) {
+          finishGame(false);
+        } else {
+          status.textContent = `${6 - guesses.length} ${6 - guesses.length === 1 ? "guess" : "guesses"} left.`;
+          input.focus();
+        }
+      });
+
+      restartButton.addEventListener("click", () => {
+        guesses.length = 0;
+        keyStates.clear();
+        renderBoard();
+        renderKeyboard();
+        form.reset();
+        input.disabled = false;
+        form.querySelector("button").disabled = false;
+        restartButton.hidden = true;
+        status.textContent = "Enter any 8-letter guess.";
+        input.focus();
+      });
+
+      renderBoard();
+      renderKeyboard();
+    </script>
+  </body>
+</html>

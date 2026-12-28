@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Games</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        color: #172b4d;
+        font-family: Georgia, "Times New Roman", serif;
+        text-align: center;
+        background:
+          radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.9), transparent 24rem),
+          linear-gradient(135deg, #d8e5ff 0%, #f3f7ff 48%, #c5d6f5 100%);
+      }
+
+      main {
+        width: min(680px, 100%);
+        padding: clamp(32px, 7vw, 64px);
+        border: 1px solid rgba(8, 69, 186, 0.12);
+        background: rgba(248, 250, 255, 0.88);
+        box-shadow: 0 22px 55px rgba(8, 35, 95, 0.18);
+      }
+
+      h1 {
+        margin: 0 0 16px;
+        color: #0845ba;
+        font-size: clamp(2.4rem, 8vw, 4rem);
+        font-weight: normal;
+      }
+
+      p {
+        margin: 0 0 28px;
+        color: #294b7e;
+        font-size: 1.1rem;
+        line-height: 1.7;
+      }
+
+      .game-options {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 28px;
+      }
+
+      a {
+        display: inline-block;
+        padding: 11px 20px;
+        border: 1px solid #0845ba;
+        border-radius: 999px;
+        color: #fff8f4;
+        text-decoration: none;
+        background: #0845ba;
+      }
+
+      .game-button {
+        padding: 16px 20px;
+        font-size: 1.2rem;
+      }
+
+      a:hover {
+        background: #06358f;
+      }
+
+      a:focus-visible {
+        outline: 3px solid rgba(8, 69, 186, 0.45);
+        outline-offset: 3px;
+      }
+
+      @media (max-width: 460px) {
+        .game-options {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Games</h1>
+      <p>Pick a little game to play.</p>
+      <nav class="game-options" aria-label="Choose a game">
+        <a class="game-button" href="wordle.html">Wordle</a>
+        <a class="game-button" href="krillion.html">Krillion</a>
+      </nav>
+      <a href="index.html">Back to the hearts</a>
+    </main>
+  </body>
+</html>
