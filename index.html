@@ -47,8 +47,29 @@
       }
 
       .landing {
+        position: relative;
+        isolation: isolate;
         width: min(760px, 100%);
         text-align: center;
+      }
+
+      .landing-content {
+        padding: clamp(16px, 5vw, 40px);
+        border: 1px solid rgba(255, 255, 255, 0.65);
+        border-radius: 28px;
+        background: rgba(255, 255, 255, 0.5);
+        box-shadow: 0 12px 36px rgba(8, 35, 95, 0.12);
+        backdrop-filter: blur(4px);
+      }
+
+      .landing::before {
+        position: fixed;
+        z-index: -1;
+        inset: 0;
+        content: "";
+        pointer-events: none;
+        opacity: 1;
+        background: url("assets/cup.jpeg") center / cover no-repeat;
       }
 
       .landing h1 {
@@ -126,11 +147,25 @@
         fill: #2d62ca;
       }
 
-      .sections-button {
+      .letter-navigation {
         position: fixed;
         z-index: 20;
         top: 18px;
+        right: 18px;
         left: 18px;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        pointer-events: none;
+      }
+
+      .letter-navigation[hidden] {
+        display: none;
+      }
+
+      .sections-button,
+      .home-button {
+        pointer-events: auto;
         padding: 10px 16px;
         border: 1px solid rgba(8, 69, 186, 0.14);
         border-radius: 999px;
@@ -141,7 +176,8 @@
         cursor: pointer;
       }
 
-      .sections-button:focus-visible {
+      .sections-button:focus-visible,
+      .home-button:focus-visible {
         outline: 3px solid rgba(8, 69, 186, 0.45);
         outline-offset: 2px;
       }
@@ -320,6 +356,7 @@
         left: auto;
         transform: none;
         animation: none;
+        scroll-margin-top: 72px;
       }
 
       .scene.opened {
@@ -329,18 +366,6 @@
 
       .home-button {
         display: none;
-        position: fixed;
-        z-index: 20;
-        top: 18px;
-        right: 18px;
-        padding: 10px 16px;
-        border: 1px solid rgba(8, 69, 186, 0.14);
-        border-radius: 999px;
-        color: var(--muted);
-        background: rgba(248, 250, 255, 0.94);
-        box-shadow: 0 8px 20px rgba(8, 35, 95, 0.12);
-        font-family: Georgia, "Times New Roman", serif;
-        cursor: pointer;
       }
 
       .home-button.visible {
@@ -349,7 +374,7 @@
 
       body.opened {
         display: block;
-        padding: 20px 24px;
+        padding: 72px 24px 20px;
       }
 
       @keyframes letter-emerge {
@@ -399,41 +424,14 @@
         letter-spacing: 0.12em;
       }
 
-      .song-player {
-        display: block;
-        width: min(360px, 100%);
-        aspect-ratio: 16 / 9;
-        margin: 28px auto 0;
-        border: 0;
-        border-radius: 10px;
-        box-shadow: 0 12px 28px rgba(8, 35, 95, 0.18);
+      .song-status {
+        margin: 22px 0 0;
+        color: var(--muted);
+        font-size: 0.95rem;
+        text-align: center;
       }
 
-      .song-player[hidden] {
-        display: none;
-      }
-
-      .song-fallback {
-        display: block;
-        width: fit-content;
-        margin: 28px auto 0;
-        padding: 11px 18px;
-        border-radius: 999px;
-        color: #f8faff;
-        text-decoration: none;
-        background: var(--accent);
-      }
-
-      .song-fallback:hover {
-        background: var(--blue-dark);
-      }
-
-      .song-fallback:focus-visible {
-        outline: 3px solid rgba(8, 69, 186, 0.45);
-        outline-offset: 3px;
-      }
-
-      .song-fallback[hidden] {
+      .song-status[hidden] {
         display: none;
       }
 
@@ -456,7 +454,16 @@
           width: min(38vw, 170px);
         }
         body.opened {
-          padding: 0 10px 16px;
+          padding: 72px 10px 16px;
+        }
+        .letter-navigation {
+          top: 12px;
+          right: 12px;
+          left: 12px;
+        }
+        .letter-navigation button {
+          padding: 9px 13px;
+          font-size: 0.95rem;
         }
         .letter {
           padding: 34px 24px 42px;
@@ -469,27 +476,33 @@
   </head>
   <body>
     <main class="landing" id="landing-page">
-      <h1>A little something for you</h1>
-      <p class="landing-intro">Choose what your heart would like to explore.</p>
-      <nav class="section-links" aria-label="Explore">
-        <button class="heart-link" id="letters-link" type="button" aria-label="Letters">
-          <svg viewBox="0 0 200 190" aria-hidden="true" focusable="false">
-            <path d="M100 176 21 101C-18 56 41-2 82 32l18 17 18-17c41-34 100 24 61 69z" />
-          </svg>
-          <span>Letters</span>
-        </button>
-        <a class="heart-link" href="games.html" aria-label="Games">
-          <svg viewBox="0 0 200 190" aria-hidden="true" focusable="false">
-            <path d="M100 176 21 101C-18 56 41-2 82 32l18 17 18-17c41-34 100 24 61 69z" />
-          </svg>
-          <span>Games</span>
-        </a>
-      </nav>
+      <div class="landing-content">
+        <h1>Hey Arushi,</h1>
+        <h2>Here's something special for you</h2>
+        <p class="landing-intro">Choose what your heart would like to explore.</p>
+        <nav class="section-links" aria-label="Explore">
+          <button class="heart-link" id="letters-link" type="button" aria-label="Letters">
+            <svg viewBox="0 0 200 190" aria-hidden="true" focusable="false">
+              <path d="M100 176 21 101C-18 56 41-2 82 32l18 17 18-17c41-34 100 24 61 69z" />
+            </svg>
+            <span>Letters</span>
+          </button>
+          <a class="heart-link" href="games.html" aria-label="Games">
+            <svg viewBox="0 0 200 190" aria-hidden="true" focusable="false">
+              <path d="M100 176 21 101C-18 56 41-2 82 32l18 17 18-17c41-34 100 24 61 69z" />
+            </svg>
+            <span>Games</span>
+          </a>
+        </nav>
+      </div>
     </main>
 
-    <main class="scene" id="scene" hidden>
+    <nav class="letter-navigation" id="letter-navigation" aria-label="Letter navigation" hidden>
       <button class="sections-button" id="sections-button" type="button">Home</button>
       <button class="home-button" id="home-button" type="button">Back to letters</button>
+    </nav>
+
+    <main class="scene" id="scene" hidden>
       <div class="envelope-row" aria-label="Letters">
         <button
           class="envelope-wrap"
@@ -595,24 +608,8 @@
         <div class="letter-body">
           <p>HVDJKVFSVUHIHSLIFHSL</p>
         </div>
-        <iframe
-          class="song-player"
-          id="song-player"
-          title="Can't Help Falling in Love by Elvis Presley"
-          src="about:blank"
-          allow="autoplay; encrypted-media; picture-in-picture"
-          referrerpolicy="strict-origin-when-cross-origin"
-          allowfullscreen
-          hidden
-        ></iframe>
-        <a
-          class="song-fallback"
-          id="song-fallback"
-          href="https://www.youtube.com/watch?v=vGJTaP6anOU"
-          target="_blank"
-          rel="noopener noreferrer"
-          hidden
-        >Play the song on YouTube</a>
+        <audio id="background-song" src="assets/song.mp3" preload="none" loop></audio>
+        <p class="song-status" id="song-status" role="status" aria-live="polite" hidden></p>
       </article>
     </main>
     <script>
@@ -623,8 +620,9 @@
       const letters = document.querySelectorAll("[data-letter]");
       const homeButton = document.getElementById("home-button");
       const sectionsButton = document.getElementById("sections-button");
-      const songPlayer = document.getElementById("song-player");
-      const songFallback = document.getElementById("song-fallback");
+      const letterNavigation = document.getElementById("letter-navigation");
+      const backgroundSong = document.getElementById("background-song");
+      const songStatus = document.getElementById("song-status");
 
       function openLetter(event) {
         if (document.querySelector(".envelope-wrap.opening")) return;
@@ -638,13 +636,14 @@
         letter.classList.add("show");
         letter.setAttribute("aria-hidden", "false");
         if (letter.id === "letter-two") {
-          if (window.location.protocol === "file:") {
-            songFallback.hidden = false;
-          } else {
-            songPlayer.hidden = false;
-            songPlayer.src =
-              "https://www.youtube-nocookie.com/embed/vGJTaP6anOU?autoplay=1&playsinline=1&rel=0";
-          }
+          songStatus.hidden = true;
+          backgroundSong.currentTime = 0;
+          backgroundSong.play().catch((error) => {
+            songStatus.textContent =
+              "Couldn't play assets\\song.mp3. Check that the MP3 is valid and try again.";
+            songStatus.hidden = false;
+            console.error("Could not play the For You background song.", error);
+          });
         }
       }
 
@@ -669,9 +668,10 @@
         envelopes.forEach((envelope) => envelope.classList.remove("opening"));
         envelopeRow.hidden = false;
         homeButton.classList.remove("visible");
-        songPlayer.hidden = true;
-        songPlayer.src = "about:blank";
-        songFallback.hidden = true;
+        backgroundSong.pause();
+        backgroundSong.currentTime = 0;
+        songStatus.hidden = true;
+        songStatus.textContent = "";
         scene.classList.remove("opened");
         document.body.classList.remove("opened");
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -679,6 +679,7 @@
 
       document.getElementById("letters-link").addEventListener("click", () => {
         landingPage.hidden = true;
+        letterNavigation.hidden = false;
         scene.hidden = false;
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
@@ -686,6 +687,7 @@
       homeButton.addEventListener("click", resetLetterView);
       sectionsButton.addEventListener("click", () => {
         resetLetterView();
+        letterNavigation.hidden = true;
         scene.hidden = true;
         landingPage.hidden = false;
       });

@@ -139,20 +139,22 @@
         display: flex;
         align-items: flex-end;
         justify-content: center;
-        gap: clamp(24px, 10vw, 72px);
+        gap: clamp(12px, 5vw, 36px);
         width: min(100%, 360px);
         height: 190px;
         margin: 0 auto;
-        padding: 8px 20px 0;
+        padding: 8px 10px 0;
         border-bottom: 2px solid rgba(8, 69, 186, 0.3);
       }
 
       .chart-column {
         display: grid;
+        flex: 1 1 0;
         grid-template-rows: auto 1fr auto;
         align-items: end;
         gap: 6px;
-        width: 88px;
+        min-width: 0;
+        max-width: 88px;
         height: 100%;
       }
 
@@ -209,6 +211,24 @@
 
       footer {
         text-align: center;
+      }
+
+      @media (max-width: 420px) {
+        body {
+          padding: 16px;
+        }
+
+        main {
+          padding: 20px;
+        }
+
+        .answer-chart {
+          padding: 14px;
+        }
+
+        .chart {
+          height: 160px;
+        }
       }
     </style>
   </head>
